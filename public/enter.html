@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enter Score · Rankboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .entry-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 6px;
+      animation: fadeUp 0.25s ease both;
+    }
+
+    .entry-row-left { display: flex; align-items: center; gap: 10px; }
+
+    .rank-circle {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      background: #f0f0ec;
+      color: var(--text-3);
+      font-family: 'JetBrains Mono', monospace;
+      flex-shrink: 0;
+    }
+
+    .entry-name { font-weight: 600; font-size: 13px; }
+    .entry-date { font-size: 11px; color: var(--text-3); }
+
+    .entry-score-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .entry-score-unit { font-size: 10px; color: var(--text-3); text-align: right; display: block; }
+
+    .no-lb-card {
+      text-align: center;
+      padding: 2.5rem;
+    }
+
+    .no-lb-card a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="nav-brand">
+      <span>🏆</span>
+      <span class="nav-logo-text">Rankboard</span>
+    </a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/create">Create</a>
+      <a href="/enter" class="active">Enter Score</a>
+      <a href="/display">Rankings</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="page-header fade-up">
+      <h1>Enter Score</h1>
+      <p>Select a leaderboard and submit a player's score</p>
+    </div>
+
+    <div id="no-lb" class="card no-lb-card fade-up" style="display:none;">
+      <div style="font-size:2rem;margin-bottom:0.75rem;">📋</div>
+      <p>No leaderboards found. <a href="/create">Create one first!</a></p>
+    </div>
+
+    <div id="form-wrap">
+      <div class="card fade-up fade-up-1">
+        <div class="form-group">
+          <label for="lb-select">Select Leaderboard</label>
+          <select id="lb-select">
+            <option value="">Loading…</option>
+          </select>
+          <div class="metric-pill" id="metric-pill">
+            <span>📏</span>
+            <span id="metric-text"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="player-name">Player Name</label>
+          <input type="text" id="player-name" placeholder="e.g. Alex Johnson" maxlength="100" autocomplete="off">
+        </div>
+
+        <div class="form-group" style="margin-bottom:0">
+          <label for="score" id="score-label">Score</label>
+          <input type="number" id="score" placeholder="0" step="any" autocomplete="off">
+        </div>
+
+        <hr>
+
+        <button class="btn btn-primary btn-full" id="submit-btn">
+          <div class="spinner" id="spinner"></div>
+          <span id="btn-text">Submit Score</span>
+        </button>
+
+        <div class="alert alert-success" id="alert-success">✓ Score submitted successfully!</div>
+        <div class="alert alert-error" id="alert-error"></div>
+      </div>
+
+      <div style="margin-top:2rem;" class="fade-up fade-up-2">
+        <div class="section-header">
+          <span class="section-title">Recent Entries</span>
+          <a href="/display" style="font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;">See all →</a>
+        </div>
+        <div id="recent-list">
+          <div class="empty-state">
+            <div class="empty-icon">📝</div>
+            <p>Select a leaderboard to see recent entries.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API = '';
+    let boards = [], currentMetric = '';
+
+    async function loadBoards() {
+      try {
+        const res = await fetch(`${API}/api/leaderboards`);
+        boards = await res.json();
+        const sel = document.getElementById('lb-select');
+        if (!boards.length) {
+          document.getElementById('form-wrap').style.display = 'none';
+          document.getElementById('no-lb').style.display = 'block';
+          return;
+        }
+        sel.innerHTML = `<option value="">— Choose a leaderboard —</option>` +
+          boards.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+        const p = new URLSearchParams(location.search);
+        if (p.get('lb')) { sel.value = p.get('lb'); onSelect(); }
+      } catch (e) { console.error(e); }
+    }
+
+    function onSelect() {
+      const id = document.getElementById('lb-select').value;
+      const pill = document.getElementById('metric-pill');
+      if (!id) {
+        pill.classList.remove('show');
+        document.getElementById('recent-list').innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><p>Select a leaderboard to see recent entries.</p></div>`;
+        return;
+      }
+      const b = boards.find(x => x.id == id);
+      if (b) {
+        currentMetric = b.metric_label;
+        document.getElementById('metric-text').textContent = `Scoring by: ${b.metric_label}`;
+        document.getElementById('score-label').textContent = b.metric_label;
+        document.getElementById('score').placeholder = `Enter ${b.metric_label}`;
+        pill.classList.add('show');
+        loadRecent(id);
+      }
+    }
+
+    async function loadRecent(id) {
+      const el = document.getElementById('recent-list');
+      el.innerHTML = `<div class="empty-state"><p style="color:var(--text-3)">Loading…</p></div>`;
+      try {
+        const res = await fetch(`${API}/api/leaderboards/${id}/entries`);
+        const entries = await res.json();
+        if (!entries.length) {
+          el.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><p>No entries yet — be the first!</p></div>`;
+          return;
+        }
+        const medals = ['🥇','🥈','🥉'];
+        el.innerHTML = entries.slice(0, 5).map((e, i) => `
+          <div class="entry-row" style="animation-delay:${i*0.04}s">
+            <div class="entry-row-left">
+              <div class="rank-circle">${medals[i] || (i+1)}</div>
+              <div>
+                <div class="entry-name">${esc(e.player_name)}</div>
+                <div class="entry-date">${new Date(e.submitted_at).toLocaleDateString()}</div>
+              </div>
+            </div>
+            <div>
+              <div class="entry-score-val">${fmt(e.score)}</div>
+              <span class="entry-score-unit">${esc(currentMetric)}</span>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        el.innerHTML = `<div class="empty-state"><p>Failed to load entries.</p></div>`;
+      }
+    }
+
+    document.getElementById('lb-select').addEventListener('change', onSelect);
+
+    document.getElementById('submit-btn').addEventListener('click', async () => {
+      const id = document.getElementById('lb-select').value;
+      const name = document.getElementById('player-name').value.trim();
+      const score = document.getElementById('score').value;
+      clearAlerts();
+      if (!id) return showAlert('error', 'Please select a leaderboard.');
+      if (!name) return showAlert('error', 'Please enter a player name.');
+      if (score === '') return showAlert('error', 'Please enter a score.');
+      setLoading(true);
+      try {
+        const res = await fetch(`${API}/api/leaderboards/${id}/entries`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ player_name: name, score: parseFloat(score) })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        showAlert('success');
+        document.getElementById('player-name').value = '';
+        document.getElementById('score').value = '';
+        loadRecent(id);
+      } catch (e) {
+        showAlert('error', e.message);
+      } finally { setLoading(false); }
+    });
+
+    function setLoading(on) {
+      document.getElementById('spinner').style.display = on ? 'block' : 'none';
+      document.getElementById('btn-text').textContent = on ? 'Submitting…' : 'Submit Score';
+      document.getElementById('submit-btn').disabled = on;
+    }
+    function clearAlerts() {
+      document.getElementById('alert-success').classList.remove('show');
+      document.getElementById('alert-error').classList.remove('show');
+    }
+    function showAlert(type, msg) {
+      if (type === 'success') document.getElementById('alert-success').classList.add('show');
+      else { const el = document.getElementById('alert-error'); el.textContent = '⚠ ' + msg; el.classList.add('show'); }
+    }
+    function fmt(n) {
+      const v = parseFloat(n);
+      return isNaN(v) ? '—' : v % 1 === 0 ? v.toLocaleString() : v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    loadBoards();
+  </script>
+</body>
+</html>

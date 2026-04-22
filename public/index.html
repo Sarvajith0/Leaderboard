@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rankboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .hero {
+      padding: 4rem 0 2.5rem;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-light);
+      border: 1px solid #f0d888;
+      border-radius: 99px;
+      padding: 4px 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.8rem, 8vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1;
+      color: var(--text);
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      color: var(--text-3);
+      font-size: 15px;
+      max-width: 380px;
+      margin-bottom: 2rem;
+      line-height: 1.65;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .trophy-float {
+      font-size: 3.5rem;
+      display: block;
+      margin-bottom: 1.25rem;
+      animation: float 3.5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    /* ── FEATURE GRID ── */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 3rem;
+    }
+
+    @media (max-width: 540px) {
+      .feature-grid { grid-template-columns: 1fr; }
+    }
+
+    .feature-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.18s;
+      display: block;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+      transform: translateY(-2px);
+    }
+
+    .feature-icon {
+      font-size: 1.5rem;
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+
+    .feature-card h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+
+    .feature-card p {
+      font-size: 12px;
+      color: var(--text-3);
+      line-height: 1.5;
+    }
+
+    .feature-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-top: 0.75rem;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .feature-card:hover .feature-arrow { opacity: 1; }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 0.6rem;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="nav-brand">
+      <span>🏆</span>
+      <span class="nav-logo-text">Rankboard</span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="active">Home</a>
+      <a href="/create">Create</a>
+      <a href="/enter">Enter Score</a>
+      <a href="/display">Rankings</a>
+    </div>
+  </nav>
+
+  <main class="fade-up">
+    <div class="hero">
+      <span class="trophy-float">🏆</span>
+     
+      <h1>Track.<br>Rank.<br>Compete.</h1>
+      <p>Create custom leaderboards, log scores, and watch rankings update in real time.</p>
+      <div class="hero-cta">
+        <a href="/create" class="btn btn-primary">Create Leaderboard</a>
+        <a href="/display" class="btn btn-ghost">View Rankings</a>
+      </div>
+    </div>
+
+    <p class="section-eyebrow">What would you like to do?</p>
+
+    <div class="feature-grid">
+      <a href="/create" class="feature-card fade-up fade-up-1">
+        <span class="feature-icon">➕</span>
+        <h3>Create Leaderboard</h3>
+        <p>Set up a new board with a custom name and scoring metric.</p>
+        <span class="feature-arrow">Get started →</span>
+      </a>
+      <a href="/enter" class="feature-card fade-up fade-up-2">
+        <span class="feature-icon">✏️</span>
+        <h3>Enter Score</h3>
+        <p>Submit a player name and score to an existing leaderboard.</p>
+        <span class="feature-arrow">Add entry →</span>
+      </a>
+      <a href="/display" class="feature-card fade-up fade-up-3">
+        <span class="feature-icon">📊</span>
+        <h3>View Rankings</h3>
+        <p>Browse ranked leaderboards with medals and live standings.</p>
+        <span class="feature-arrow">See rankings →</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

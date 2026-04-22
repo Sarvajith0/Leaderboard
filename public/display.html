@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rankings · Rankboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* ── Controls bar ── */
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .controls-row select { flex: 1; min-width: 200px; }
+
+    .sort-group {
+      display: flex;
+      background: var(--white);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sort-group button {
+      padding: 8px 14px;
+      background: none;
+      border: none;
+      color: var(--text-3);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .sort-group button + button {
+      border-left: 1px solid var(--border);
+    }
+
+    .sort-group button.active {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ── Stats ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    /* ── Podium ── */
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 2rem;
+      padding: 1rem 0 0;
+    }
+
+    .podium-place {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .podium-avatar {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0;
+      border: 2px solid transparent;
+    }
+
+    .podium-avatar.p1 {
+      width: 56px; height: 56px;
+      font-size: 15px;
+      background: #fef8e6;
+      border-color: #f5c842;
+      color: var(--gold);
+    }
+
+    .podium-avatar.p2 {
+      background: #f4f5f6;
+      border-color: #b8bfc8;
+      color: var(--silver);
+    }
+
+    .podium-avatar.p3 {
+      background: #fdf3ea;
+      border-color: #d4956a;
+      color: var(--bronze);
+    }
+
+    .podium-name {
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 90px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .podium-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .podium-block {
+      width: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px 4px 0 0;
+      font-size: 1.1rem;
+    }
+
+    .podium-block.p1 { height: 64px; background: #fef8e6; border: 1px solid #f0d888; border-bottom: none; width: 96px; }
+    .podium-block.p2 { height: 48px; background: #f4f5f6; border: 1px solid #d0d5dc; border-bottom: none; }
+    .podium-block.p3 { height: 36px; background: #fdf3ea; border: 1px solid #e0b898; border-bottom: none; }
+
+    .podium-base {
+      height: 3px;
+      background: var(--border);
+      border-radius: 0 0 2px 2px;
+    }
+
+    /* ── Table ── */
+    .table-header {
+      display: grid;
+      grid-template-columns: 48px 1fr auto 32px;
+      gap: 10px;
+      padding: 6px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 4px;
+    }
+
+    .entry-card {
+      display: grid;
+      grid-template-columns: 48px 1fr auto 32px;
+      gap: 10px;
+      align-items: center;
+      padding: 11px 12px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 5px;
+      transition: border-color 0.15s;
+      animation: fadeUp 0.25s ease both;
+    }
+
+    .entry-card:hover { border-color: var(--border-strong); }
+
+    .rank-badge {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f0f0ec;
+      color: var(--text-3);
+    }
+
+    .rank-badge.gold   { background: #fef8e6; color: var(--gold); font-size: 15px; }
+    .rank-badge.silver { background: #f4f5f6; color: var(--silver); font-size: 15px; }
+    .rank-badge.bronze { background: #fdf3ea; color: var(--bronze); font-size: 15px; }
+
+    .player-name { font-weight: 600; font-size: 14px; }
+    .player-date { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+
+    .score-block { text-align: right; }
+    .score-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .score-unit { font-size: 10px; color: var(--text-3); display: block; margin-top: 1px; }
+
+    .del-btn {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: none;
+      border: 1px solid transparent;
+      color: var(--text-3);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      opacity: 0;
+    }
+
+    .entry-card:hover .del-btn { opacity: 1; }
+    .del-btn:hover { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+
+    /* ── Refresh bar ── */
+    .refresh-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.35; }
+    }
+
+    @media (max-width: 540px) {
+      .table-header, .entry-card { grid-template-columns: 40px 1fr auto; }
+      .table-header .col-del, .del-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/" class="nav-brand">
+      <span>🏆</span>
+      <span class="nav-logo-text">Rankboard</span>
+    </a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/create">Create</a>
+      <a href="/enter">Enter Score</a>
+      <a href="/display" class="active">Rankings</a>
+    </div>
+  </nav>
+
+  <main class="wide">
+    <div class="page-header fade-up">
+      <h1>Live Rankings</h1>
+      <p>Auto-refreshes every 15 seconds</p>
+    </div>
+
+    <!-- Controls -->
+    <div class="card fade-up fade-up-1" style="padding:1rem 1.25rem;margin-bottom:1.5rem;">
+      <div class="controls-row" style="margin-bottom:0">
+        <select id="lb-select">
+          <option value="">Loading leaderboards…</option>
+        </select>
+        <div class="sort-group">
+          <button id="btn-desc" class="active">↓ Highest</button>
+          <button id="btn-asc">↑ Lowest</button>
+        </div>
+        <a id="add-btn" href="/enter" class="btn btn-primary" style="display:none;">+ Add Entry</a>
+      </div>
+    </div>
+
+    <!-- Board -->
+    <div id="board">
+      <div class="empty-state fade-up fade-up-2">
+        <div class="empty-icon">🎮</div>
+        <p>Select a leaderboard above to see rankings.</p>
+      </div>
+    </div>
+
+  <script>
+    const API = '';
+    let sortOrder = 'desc', currentId = null, currentMetric = '', timer = null, boards = [];
+
+    async function loadBoards() {
+      try {
+        const res = await fetch(`${API}/api/leaderboards`);
+        boards = await res.json();
+        const sel = document.getElementById('lb-select');
+        if (!boards.length) {
+          sel.innerHTML = `<option value="">No leaderboards yet</option>`;
+          document.getElementById('board').innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>No leaderboards. <a href="/create" style="color:var(--accent);font-weight:600;">Create one!</a></p></div>`;
+          return;
+        }
+        sel.innerHTML = `<option value="">— Select a leaderboard —</option>` +
+          boards.map(b => `<option value="${b.id}">${esc(b.name)} (${b.entry_count} entries)</option>`).join('');
+        const p = new URLSearchParams(location.search);
+        if (p.get('id')) { sel.value = p.get('id'); onSelect(false); }
+      } catch (e) { console.error(e); }
+    }
+
+    function onSelect(push = true) {
+      const id = document.getElementById('lb-select').value;
+      currentId = id || null;
+      clearInterval(timer);
+      const addBtn = document.getElementById('add-btn');
+      if (!id) {
+        document.getElementById('board').innerHTML = `<div class="empty-state"><div class="empty-icon">🎮</div><p>Select a leaderboard above to see rankings.</p></div>`;
+        addBtn.style.display = 'none';
+        if (push) history.replaceState({}, '', '/display');
+        return;
+      }
+      if (push) history.replaceState({}, '', `/display?id=${id}`);
+      addBtn.href = `/enter?lb=${id}`;
+      addBtn.style.display = 'inline-flex';
+      const b = boards.find(x => x.id == id);
+      if (b) currentMetric = b.metric_label;
+      loadEntries();
+      timer = setInterval(loadEntries, 15000);
+    }
+
+    async function loadEntries() {
+      if (!currentId) return;
+      try {
+        const res = await fetch(`${API}/api/leaderboards/${currentId}/entries?order=${sortOrder}`);
+        const entries = await res.json();
+        render(entries);
+        document.getElementById('refresh-text').textContent = `Last refreshed: ${new Date().toLocaleTimeString()}`;
+      } catch (e) { console.error(e); }
+    }
+
+    function render(entries) {
+      const board = document.getElementById('board');
+      if (!entries.length) {
+        board.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><p>No entries yet. <a href="/enter?lb=${currentId}" style="color:var(--accent);font-weight:600;">Add the first one!</a></p></div>`;
+        return;
+      }
+
+      const scores = entries.map(e => parseFloat(e.score));
+      const best = sortOrder === 'desc' ? Math.max(...scores) : Math.min(...scores);
+      const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+
+      let html = `
+        <div class="stats-row fade-up">
+          <div class="stat-box">
+            <span class="stat-val">${entries.length}</span>
+            <div class="stat-lbl">Players</div>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val">${fmt(best)}</span>
+            <div class="stat-lbl">Best</div>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val">${fmt(avg)}</span>
+            <div class="stat-lbl">Average</div>
+          </div>
+        </div>`;
+
+      /* Podium (top 3) */
+      if (entries.length >= 2) {
+        const top = entries.slice(0, Math.min(3, entries.length));
+        // order: 2nd | 1st | 3rd
+        const slots = top.length >= 3 ? [top[1], top[0], top[2]]
+                     : [top[1], top[0]];
+        const pCls  = top.length >= 3 ? ['p2','p1','p3'] : ['p2','p1'];
+        const pHgt  = top.length >= 3 ? [48, 64, 36]    : [48, 64];
+        const medals = ['🥇','🥈','🥉'];
+        const medalOrder = top.length >= 3 ? ['🥈','🥇','🥉'] : ['🥈','🥇'];
+
+        html += `<div class="podium fade-up">`;
+        slots.forEach((e, i) => {
+          const pc = pCls[i];
+          const initials = e.player_name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+          html += `
+            <div class="podium-place">
+              <div class="podium-avatar ${pc}">${initials}</div>
+              <div class="podium-name">${esc(e.player_name)}</div>
+              <div class="podium-score">${fmt(e.score)}</div>
+              <div class="podium-block ${pc}" style="height:${pHgt[i]}px">${medalOrder[i]}</div>
+            </div>`;
+        });
+        html += `</div>`;
+      }
+
+      /* Table */
+      html += `
+        <div class="table-header">
+          <div></div>
+          <div>Player</div>
+          <div style="text-align:right">${esc(currentMetric)}</div>
+          <div class="col-del"></div>
+        </div>`;
+
+      entries.forEach((e, i) => {
+        const rc = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+        const sym = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : e.position;
+        html += `
+          <div class="entry-card" style="animation-delay:${i*0.025}s">
+
+            <div><div class="rank-badge ${rc}">${sym}</div></div>
+            <div>
+              <div class="player-name">${esc(e.player_name)}</div>
+              <div class="player-date">${new Date(e.submitted_at).toLocaleString()}</div>
+            </div>
+            <div class="score-block">
+              <div class="score-num">${fmt(e.score)}</div>
+              <span class="score-unit">${esc(currentMetric)}</span>
+            </div>
+            <button class="del-btn" onclick="delEntry(${e.id},this)" title="Remove">✕</button>
+          </div>`;
+      });
+
+      board.innerHTML = html;
+    }
+
+    async function delEntry(id, btn) {
+      if (!confirm('Remove this entry?')) return;
+      btn.disabled = true;
+      try { await fetch(`${API}/api/entries/${id}`, { method: 'DELETE' }); loadEntries(); }
+      catch (e) { alert('Failed'); btn.disabled = false; }
+    }
+
+    document.getElementById('lb-select').addEventListener('change', () => onSelect());
+    document.getElementById('btn-desc').addEventListener('click', () => {
+      sortOrder = 'desc';
+      document.getElementById('btn-desc').classList.add('active');
+      document.getElementById('btn-asc').classList.remove('active');
+      if (currentId) loadEntries();
+    });
+    document.getElementById('btn-asc').addEventListener('click', () => {
+      sortOrder = 'asc';
+      document.getElementById('btn-asc').classList.add('active');
+      document.getElementById('btn-desc').classList.remove('active');
+      if (currentId) loadEntries();
+    });
+
+    function fmt(n) {
+      const v = parseFloat(n);
+      return isNaN(v) ? '—' : v % 1 === 0 ? v.toLocaleString() : v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    loadBoards();
+  </script>
+</body>
+</html>
