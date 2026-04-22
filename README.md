@@ -29,7 +29,7 @@ const DB_CONFIG = {
   host: 'localhost',
   user: 'root',
   password: 'your_password',
-  database: 'leaderboard_db',   // auto-created on first run
+  database: 'leaderboard_db1',   // auto-created on first run
 };
 ```
 
@@ -38,7 +38,7 @@ Or set environment variables:
 export DB_HOST=localhost
 export DB_USER=root
 export DB_PASSWORD=yourpassword
-export DB_NAME=leaderboard_db
+export DB_NAME=leaderboard_db1
 ```
 
 ### 4. Run
