@@ -1,4 +1,4 @@
-# 🏆 Rankboard — Leaderboard System
+# Rankboard — Leaderboard System
 
 A full-stack leaderboard system with Node.js, Express, MySQL2, and a dark-themed HTML/CSS/JS frontend.
 
